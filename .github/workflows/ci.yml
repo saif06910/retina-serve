@@ -22,6 +22,6 @@ jobs:
           docker build -t retina-serve:test .
           docker run -d --name retina-serve-ci -e RETINA_DEMO=1 -p 127.0.0.1:8000:8000 retina-serve:test
           trap 'docker logs retina-serve-ci; docker rm -f retina-serve-ci' EXIT
-          curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 2 http://127.0.0.1:8000/health
+          curl --fail --silent --show-error --retry 15 --retry-all-errors --retry-delay 2 --max-time 3 http://127.0.0.1:8000/health
           curl --fail --silent --show-error http://127.0.0.1:8000/demo-image --output /tmp/retina-demo.png
           curl --fail --silent --show-error -H 'Content-Type: image/png' --data-binary @/tmp/retina-demo.png http://127.0.0.1:8000/v1/predict
