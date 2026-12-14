@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Retina Serve demo</title>
+  <style>
+    :root { font: 16px/1.6 system-ui, sans-serif; color: #142a27; background: #eef3f1; }
+    main { max-width: 44rem; margin: 4vh auto; padding: clamp(1rem, 4vw, 2rem); background: #fff; border: 1px solid #b3c8c1; }
+    h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: 1; letter-spacing: -.05em; margin-bottom: 1rem; }
+    h2 { margin-top: 2rem; font-size: 1.25rem; }
+    a { color: #155d52; }
+    button { background: #155d52; color: #fff; border: 0; border-radius: 4px; padding: .7rem 1rem; font: inherit; cursor: pointer; }
+    figure { margin: 1rem 0; }
+    figure img { width: 100%; }
+    figcaption { font-size: .875rem; }
+    pre { background: #eff6f3; padding: 1rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Retina Serve</h1>
+    <p>Research and portfolio project only. Not a medical device and not for clinical use.</p>
+    <p>This demo replays a captured response from the research API and shows the CPU cache benchmark. Run the service locally to submit a request.</p>
+    <h2>Recorded model response</h2>
+    <p>The request used the synthetic circle shipped with the local demo.</p>
+    <svg width="128" height="128" role="img" aria-label="Synthetic demo image, an orange circle on black">
+      <rect width="128" height="128" fill="#101010"/>
+      <circle cx="64" cy="64" r="54" fill="#af5639"/>
+    </svg>
+    <p><button type="button" id="response" aria-controls="output">Replay recorded response</button></p>
+    <pre id="output" aria-live="polite" hidden></pre>
+    <h2>Cache benchmark</h2>
+    <figure>
+      <img src="latency.svg" alt="Trial summaries show lower repeat-request latency with the cache enabled.">
+      <figcaption>The first request still runs inference. Exact duplicate requests can reuse the response.</figcaption>
+    </figure>
+    <p><a href="https://github.com/saif06910/retina-serve">Source, benchmark data and local setup</a></p>
+  </main>
+  <script>
+    const output = document.querySelector('#output');
+    const button = document.querySelector('#response');
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+      output.hidden = false;
+      output.textContent = 'Loading recorded response…';
+      try {
+        const response = await fetch('demo_response.json');
+        if (!response.ok) throw new Error('Missing response');
+        output.textContent = JSON.stringify(await response.json(), null, 2);
+      } catch {
+        output.textContent = 'The recorded response could not be loaded.';
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
