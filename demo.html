@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Retina Serve</title>
+  <style>
+    :root { color-scheme: light; font: 16px/1.55 system-ui, sans-serif; color: #132625; background: #eef3f1; }
+    main { max-width: 38rem; margin: 9vh auto; padding: 2rem; background: #fff; border: 1px solid #b3c8c1; }
+    h1 { margin: 0; font-size: 2.25rem; letter-spacing: -.04em; }
+    button { background: #155d52; color: #fff; border: 0; border-radius: 4px; cursor: pointer; padding: .7rem 1rem; font: inherit; }
+    pre { background: #eff6f3; padding: 1rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+    img { display: block; width: 128px; margin: 1rem 0; }
+    @media (max-width: 680px) { main { margin: 1rem; padding: 1rem; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Retina Serve</h1>
+    <p>Research and portfolio project only. Not a medical device and not for clinical use.</p>
+    <p id="version">Checking model version…</p>
+    <img src="/demo-image" width="128" height="128" alt="Synthetic test image: a simple orange circle">
+    <button id="run" type="button">Run synthetic sample</button>
+    <pre id="result" aria-live="polite" hidden></pre>
+  </main>
+  <script>
+    const version = document.querySelector('#version');
+    const result = document.querySelector('#result');
+    const button = document.querySelector('#run');
+    fetch('/health').then(response => response.json())
+      .then(data => { version.textContent = 'Loaded model: ' + data.model_version; })
+      .catch(() => { version.textContent = 'Model status unavailable'; });
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+      result.hidden = false;
+      result.textContent = 'Request in progress…';
+      try {
+        const sample = await (await fetch('/demo-image')).blob();
+        const response = await fetch('/v1/predict', { method: 'POST', body: sample });
+        result.textContent = JSON.stringify(await response.json(), null, 2);
+      } catch {
+        result.textContent = 'The service did not respond.';
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

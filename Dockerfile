@@ -1,0 +1,10 @@
+FROM python:3.12-slim
+WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+COPY requirements.txt .
+RUN python -m pip install --no-cache-dir -r requirements.txt
+COPY retina_serve.py demo.html ./
+RUN useradd --system --create-home appuser
+USER appuser
+EXPOSE 8000
+CMD ["uvicorn", "retina_serve:from_environment", "--factory", "--host", "0.0.0.0", "--port", "8000"]
