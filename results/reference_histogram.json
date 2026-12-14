@@ -1,0 +1,16 @@
+{
+  "model_version": "retinamnist-cnn-v1",
+  "artifact_id": "984f0b6a20a9f300c6e8b94e89d02ea4340cd77dc10e533c65c595bb7d68b0af",
+  "score_histogram": [
+    9,
+    4,
+    1,
+    3,
+    3,
+    0,
+    1,
+    7,
+    3,
+    1
+  ]
+}
