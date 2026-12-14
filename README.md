@@ -1,22 +1,24 @@
 # Retina Serve
 
-Retina Serve packages the [Retina Shift](https://github.com/saif06910/retina-shift) retinal classifier as a versioned FastAPI service. It validates uploads, verifies the model artifact, offers opt-in caching, and exposes aggregate metrics for monitoring changes in score distributions. **Research and portfolio project only. Not a medical device and not for clinical use.**
+FastAPI wrapper for the [Retina Shift](https://github.com/saif06910/retina-shift) classifier. Send a JPEG or PNG to `POST /v1/predict` and get a score, a deferral flag, and the exact model version. [Try the recorded demo](https://saif06910.github.io/retina-serve/).
 
-## Headline result
+## What the cache changed
 
 On the local duplicate-heavy CPU benchmark, turning on the cache lowered median repeat-request latency from **5.16 ms to 2.07 ms**. The benchmark checked that every response matched between configurations. [Trial metrics](results/metrics.csv)
 
-## Problem and why it matters
+## When it helps
 
-Deploying a model requires a stable input contract, explicit artifact identity, and visibility into runtime behavior. When a client repeats the same image request, reusing its deterministic result can reduce inference work. Measuring first-seen and repeated requests separately shows when that reuse helps.
+An exact repeat can reuse a prediction. The first request still has to decode and score the image, so the benchmark times first-seen and repeated requests separately.
 
 ## Data
 
 The timed workload uses images from the held-out [RetinaMNIST 64 release](https://zenodo.org/records/10519652), sent as PNG bytes. The public demo page built into the service uses a generated geometric image. [Attribution](ATTRIBUTION.md) · [Model card](MODEL_CARD.md)
 
-## Method
+## Follow a request in the code
 
-The API accepts bounded raw JPEG or PNG bytes. A model manifest records preprocessing size, confidence calibration and the weights checksum. The cache stores responses under keyed in-memory digests, with least-recently-used eviction and capacity zero by default. The benchmark alternates the order of cache-on and cache-off across paired trials, warms both strategies and checks response equality. Its measured request path includes request parsing and response serialization through FastAPI's in-process test client.
+1. Start at `create_app()` in [`retina_serve.py`](retina_serve.py). It limits the bytes read from the request and sends the CPU work to a thread.
+2. `Service.predict()` checks an optional in-memory cache. On a miss, `decode()` opens the image and `TorchModel.score()` runs the classifier. The service updates its score histogram when inference runs.
+3. [`benchmark.py`](benchmark.py) sends identical requests to both configurations and compares every response. [`monitor.py`](monitor.py) compares saved histograms for the same model artifact.
 
 ## Results table
 
@@ -29,25 +31,15 @@ Each configuration processes 192 requests per trial across 6 paired trials. Cell
 
 [Trial metrics](results/metrics.csv) · [Per-request timings](results/requests.csv)
 
-## Figures
+## Timing by trial
 
-![Median and p95 repeat-request latency plus first-seen latency, with cache on and off.](figures/latency.svg)
+![Paired median repeat-request latency with and without caching in each of the six trials.](figures/latency.svg)
 
-The [hosted portfolio demo](https://saif06910.github.io/retina-serve/) replays the [captured model response](results/demo_response.json) for the synthetic sample and shows the benchmark. The local demo below makes live inference requests.
-
-```mermaid
-flowchart LR
-    A[Bounded JPEG or PNG request] --> B{Opt-in cache hit?}
-    B -->|Yes| C[Return versioned response]
-    B -->|No| D[Decode and validate]
-    D --> E[Run verified TorchScript model]
-    E --> C
-    E --> F[Update aggregate score histogram]
-```
+The hosted page replays a [captured response](results/demo_response.json) from the trained model on the synthetic demo image. The local service makes live requests.
 
 ## Limitations
 
-The measurements come from a sequential, in-process workload on one Windows CPU, without networking or throughput pressure. Real traffic may contain fewer exact duplicates. Cached results stay in process memory until eviction or restart, and concurrent misses may execute more than once. Histograms exclude cache hits, reset on process restart and may shift with a changing traffic mix. The drift script compares distributions using total variation distance and does not measure clinical performance.
+These timings come from one Windows CPU and sequential in-process requests. In real traffic, cache gains depend on how often identical images arrive. Score histograms exclude cache hits and reset when the process restarts. **Research and portfolio project only. Not a medical device and not for clinical use.**
 
 ## How to reproduce
 

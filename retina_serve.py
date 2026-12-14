@@ -40,6 +40,7 @@ class Fixture:
 
 
 class TorchModel:
+    """Load a local artifact and use the calibration recorded at training time."""
     def __init__(self, directory):
         import torch
 
@@ -83,6 +84,7 @@ def decode(payload):
 
 
 class Service:
+    """Serve scores and keep a bounded cache and process-local inference counts."""
     def __init__(self, model, capacity=0):
         if not 0 <= capacity <= 1024:
             raise ValueError("Cache capacity must be between 0 and 1024")

@@ -1,24 +1,54 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" role="img" aria-labelledby="title">
-<title id="title">Request latency with a bounded cache</title>
-<style>text{font-family:system-ui,sans-serif;fill:#142a27;font-size:15px}.title{font-size:23px;font-weight:700}</style>
-<rect width="760" height="400" rx="12" fill="#f3f7f6"/>
-<text class="title" x="26" y="40">Request latency with a bounded cache</text>
-<text x="26" y="67">Median of trial summaries (milliseconds)</text>
-<rect x="26" y="90" width="16" height="12" rx="2" fill="#65787e"/><text x="50" y="101">Cache off</text>
-<rect x="310" y="90" width="16" height="12" rx="2" fill="#11786a"/><text x="334" y="101">Cache on</text>
-<text x="26" y="139">Repeat request</text>
-<rect x="250" y="122" width="232.1" height="19" rx="3" fill="#65787e"/>
-<text x="490.1" y="137">5.16</text>
-<rect x="250" y="150" width="93.0" height="19" rx="3" fill="#11786a"/>
-<text x="351.0" y="165">2.07</text>
-<text x="26" y="223">Repeat 95th percentile</text>
-<rect x="250" y="206" width="296.0" height="19" rx="3" fill="#65787e"/>
-<text x="554.0" y="221">6.58</text>
-<rect x="250" y="234" width="147.4" height="19" rx="3" fill="#11786a"/>
-<text x="405.4" y="249">3.27</text>
-<text x="26" y="307">First-seen request</text>
-<rect x="250" y="290" width="225.1" height="19" rx="3" fill="#65787e"/>
-<text x="483.1" y="305">5.00</text>
-<rect x="250" y="318" width="246.6" height="19" rx="3" fill="#11786a"/>
-<text x="504.6" y="333">5.48</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 400" role="img" aria-labelledby="title">
+<title id="title">Cache effect on repeated requests</title>
+<style>text{font:14px system-ui,sans-serif;fill:#243637}.title{font-size:23px;font-weight:700}.label{font-size:13px;fill:#435356}.scale{font-size:12px;fill:#435356}</style>
+<rect width="700" height="400" fill="#fff"/>
+<text x="24" y="35" class="title">Cache effect on repeated requests</text>
+<circle cx="31" cy="64" r="5" fill="#52656b"/>
+<text x="45" y="69" class="label">Cache off</text>
+<circle cx="311" cy="64" r="5" fill="#087d66"/>
+<text x="325" y="69" class="label">Cache on</text>
+<text x="605" y="94" class="label"></text>
+<line x1="204.0" y1="96" x2="204.0" y2="334" stroke="#d7e0e0"/>
+<text x="204.0" y="354" text-anchor="middle" class="scale">0</text>
+<line x1="273.6" y1="96" x2="273.6" y2="334" stroke="#d7e0e0"/>
+<text x="273.6" y="354" text-anchor="middle" class="scale">2</text>
+<line x1="343.2" y1="96" x2="343.2" y2="334" stroke="#d7e0e0"/>
+<text x="343.2" y="354" text-anchor="middle" class="scale">4</text>
+<line x1="412.8" y1="96" x2="412.8" y2="334" stroke="#d7e0e0"/>
+<text x="412.8" y="354" text-anchor="middle" class="scale">6</text>
+<line x1="482.4" y1="96" x2="482.4" y2="334" stroke="#d7e0e0"/>
+<text x="482.4" y="354" text-anchor="middle" class="scale">8</text>
+<line x1="552.0" y1="96" x2="552.0" y2="334" stroke="#d7e0e0"/>
+<text x="552.0" y="354" text-anchor="middle" class="scale">10</text>
+<text x="24" y="120">Trial 1</text>
+<line x1="383.5158" y1="115" x2="277.50282" y2="115" stroke="#aab8b7" stroke-width="2"/>
+<circle cx="383.5158" cy="115" r="5.1" fill="#52656b"><title>Cache off: 5.16</title></circle>
+<circle cx="277.50282" cy="115" r="5.1" fill="#087d66"><title>Cache on: 2.11</title></circle>
+<text x="605" y="120" class="label"></text>
+<text x="24" y="159">Trial 2</text>
+<line x1="383.63238" y1="154" x2="274.28904" y2="154" stroke="#aab8b7" stroke-width="2"/>
+<circle cx="383.63238" cy="154" r="5.1" fill="#52656b"><title>Cache off: 5.16</title></circle>
+<circle cx="274.28904" cy="154" r="5.1" fill="#087d66"><title>Cache on: 2.02</title></circle>
+<text x="605" y="159" class="label"></text>
+<text x="24" y="198">Trial 3</text>
+<line x1="507.86664" y1="193" x2="274.20726" y2="193" stroke="#aab8b7" stroke-width="2"/>
+<circle cx="507.86664" cy="193" r="5.1" fill="#52656b"><title>Cache off: 8.73</title></circle>
+<circle cx="274.20726" cy="193" r="5.1" fill="#087d66"><title>Cache on: 2.02</title></circle>
+<text x="605" y="198" class="label"></text>
+<text x="24" y="237">Trial 4</text>
+<line x1="379.50336000000004" y1="232" x2="273.47994" y2="232" stroke="#aab8b7" stroke-width="2"/>
+<circle cx="379.50336000000004" cy="232" r="5.1" fill="#52656b"><title>Cache off: 5.04</title></circle>
+<circle cx="273.47994" cy="232" r="5.1" fill="#087d66"><title>Cache on: 2.00</title></circle>
+<text x="605" y="237" class="label"></text>
+<text x="24" y="276">Trial 5</text>
+<line x1="378.49242" y1="271" x2="301.8837" y2="271" stroke="#aab8b7" stroke-width="2"/>
+<circle cx="378.49242" cy="271" r="5.1" fill="#52656b"><title>Cache off: 5.01</title></circle>
+<circle cx="301.8837" cy="271" r="5.1" fill="#087d66"><title>Cache on: 2.81</title></circle>
+<text x="605" y="276" class="label"></text>
+<text x="24" y="315">Trial 6</text>
+<line x1="383.48448" y1="310" x2="280.1685" y2="310" stroke="#aab8b7" stroke-width="2"/>
+<circle cx="383.48448" cy="310" r="5.1" fill="#52656b"><title>Cache off: 5.16</title></circle>
+<circle cx="280.1685" cy="310" r="5.1" fill="#087d66"><title>Cache on: 2.19</title></circle>
+<text x="605" y="315" class="label"></text>
+<text x="378" y="380" text-anchor="middle" class="label">Median repeat-request latency (ms)</text>
 </svg>
